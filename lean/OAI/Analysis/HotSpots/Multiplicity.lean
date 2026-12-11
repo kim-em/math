@@ -620,7 +620,7 @@ end CirclePositiveWeightLayer
 section PlanarCrossingLayer
 
 
-open Set Filter _root_.Complex _root_.OAI.Complex Metric
+open Set Filter _root_.Complex Metric
 open scoped unitInterval Topology ComplexConjugate
 namespace StrictHotSpots.PlanarTopology
 
@@ -814,7 +814,7 @@ end PlanarCrossingLayer
 
 section DiskSignTopologyLayer
 
-open Set Filter Metric _root_.Complex _root_.OAI.Complex
+open Set Filter Metric _root_.Complex
 open scoped unitInterval Topology ComplexConjugate
 namespace StrictHotSpots.PlanarTopology
 
@@ -1049,7 +1049,7 @@ end StrictHotSpots.CircleSigns
 end CircleSignMomentsLayer
 
 section ChordAnglesLayer
-open _root_.Complex _root_.OAI.Complex Set Metric
+open _root_.Complex Set Metric
 open scoped ComplexConjugate
 namespace StrictHotSpots.PlanarTopology
 

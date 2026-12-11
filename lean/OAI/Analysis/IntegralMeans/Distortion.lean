@@ -1,4 +1,5 @@
 import OAI.Analysis.IntegralMeans.UnivalentArea
+import TauCeti.Analysis.Complex.Conformal.LocalDegree
 
 namespace OAI
 
@@ -199,91 +200,10 @@ lemma meromorphic_univalent_coefficient {h H : ℂ → ℂ}
     exact hb r hr hr1
   nlinarith [norm_nonneg (deriv h 0)]
 
-lemma nonconstant_germ_of_injOn {f : ℂ → ℂ} {U : Set ℂ}
-    (hU : IsOpen U) (hf : Set.InjOn f U) {a : ℂ} (ha : a ∈ U) :
-    ¬ ∀ᶠ z in 𝓝 a, f z = f a := by
-  intro hc
-  have heq : ∀ᶠ z in 𝓝 a, z = a := by
-    filter_upwards [hc, hU.mem_nhds ha] with z hz hzU
-    exact hf hzU ha hz
-  have heq' : ∀ᶠ z in 𝓝[≠] a, z = a := heq.filter_mono nhdsWithin_le_nhds
-  have hne' : ∀ᶠ z in 𝓝[≠] a, z ≠ a := self_mem_nhdsWithin
-  obtain ⟨z, hz, hne⟩ := (heq'.and hne').exists
-  exact hne hz
-
-lemma univalent_inverse_continuousAt {f : ℂ → ℂ} {U : Set ℂ}
-    (hU : IsOpen U) (hf : UnivalentOn f U) {a : ℂ} (ha : a ∈ U) :
-    ContinuousAt (Function.invFunOn f U) (f a) := by
-  have haan : AnalyticAt ℂ f a := (hf.1.analyticOnNhd hU) a ha
-  have hopen : 𝓝 (f a) ≤ Filter.map f (𝓝 a) :=
-    haan.eventually_constant_or_nhds_le_map_nhds.resolve_left
-      (nonconstant_germ_of_injOn hU hf.2 ha)
-  have hl : ∀ᶠ z in 𝓝 a, Function.invFunOn f U (f z) = z := by
-    filter_upwards [hU.mem_nhds ha] with z hz
-    exact hf.2.leftInvOn_invFunOn hz
-  have ht : Tendsto (Function.invFunOn f U ∘ f) (𝓝 a) (𝓝 a) :=
-    tendsto_id.congr' (Filter.EventuallyEq.symm hl)
-  rw [ContinuousAt, hf.2.leftInvOn_invFunOn ha]
-  exact (tendsto_map'_iff.mpr ht).mono_left hopen
-
 lemma univalent_deriv_ne_zero {f : ℂ → ℂ} {U : Set ℂ}
     (hU : IsOpen U) (hf : UnivalentOn f U) {a : ℂ} (ha : a ∈ U) :
-    deriv f a ≠ 0 := by
-  have han : AnalyticAt ℂ f a := hf.1.analyticOnNhd hU a ha
-  have hd_nonconst : ¬ ∀ᶠ z in 𝓝 a, deriv f z = 0 := by
-    intro hc
-    obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (hc.and (hU.mem_nhds ha))
-    have hfball : DifferentiableOn ℂ f (Metric.ball a r) :=
-      hf.1.mono (fun z hz => (hball hz).2)
-    have hcball : ∀ z ∈ Metric.ball a r, f z = f a := by
-      intro z hz
-      exact Metric.isOpen_ball.is_const_of_deriv_eq_zero (convex_ball a r).isPreconnected
-        hfball (fun w hw => (hball hw).1) hz (Metric.mem_ball_self hr)
-    apply nonconstant_germ_of_injOn hU hf.2 ha
-    filter_upwards [Metric.ball_mem_nhds a hr] with z hz
-    exact hcball z hz
-  have hd : ∀ᶠ z in 𝓝[≠] a, deriv f z ≠ 0 :=
-    han.deriv.eventually_eq_zero_or_eventually_ne_zero.resolve_left hd_nonconst
-  let g := Function.invFunOn f U
-  have hgc : ContinuousAt g (f a) := univalent_inverse_continuousAt hU hf ha
-  have hga : g (f a) = a := hf.2.leftInvOn_invFunOn ha
-  have hopen : 𝓝 (f a) ≤ Filter.map f (𝓝 a) :=
-    han.eventually_constant_or_nhds_le_map_nhds.resolve_left
-      (nonconstant_germ_of_injOn hU hf.2 ha)
-  have hright : ∀ᶠ w in 𝓝 (f a), g w ∈ U ∧ f (g w) = w := by
-    apply (hopen (Filter.mem_map.mpr ?_))
-    filter_upwards [hU.mem_nhds ha] with z hz
-    exact ⟨Function.invFunOn_apply_mem hz, Function.invFunOn_apply_eq hz⟩
-  have hgne : ∀ᶠ w in 𝓝[≠] (f a), g w ≠ a := by
-    filter_upwards [hright.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin]
-      with w hw hwne
-    intro heq
-    exact hwne (hw.2.symm.trans (congrArg f heq))
-  have hgt : Tendsto g (𝓝[≠] (f a)) (𝓝[≠] a) := by
-    apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨?_, hgne⟩
-    simpa only [hga] using (hgc.tendsto.mono_left nhdsWithin_le_nhds :
-      Tendsto g (𝓝[≠] (f a)) (𝓝 (g (f a))))
-  have hgd : ∀ᶠ w in 𝓝[≠] (f a), DifferentiableAt ℂ g w := by
-    filter_upwards [hgt.eventually hd, hright.filter_mono nhdsWithin_le_nhds]
-      with w hwder hw
-    have hwan : AnalyticAt ℂ f (g w) := hf.1.analyticOnNhd hU (g w) hw.1
-    have hws : HasStrictDerivAt f (deriv f (g w)) (g w) :=
-      (hwan.contDiffAt (n := 1)).hasStrictDerivAt (by norm_num)
-    have hl : ∀ᶠ z in 𝓝 (g w), g (f z) = z := by
-      filter_upwards [hU.mem_nhds hw.1] with z hz
-      exact hf.2.leftInvOn_invFunOn hz
-    simpa [hw.2] using (hws.to_local_left_inverse hwder hl).hasDerivAt.differentiableAt
-  have hgan := Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt
-    hgd hgc
-  have hcomp := hgan.differentiableAt.hasDerivAt.comp a han.differentiableAt.hasDerivAt
-  have hid : (fun z => g (f z)) =ᶠ[𝓝 a] id := by
-    filter_upwards [hU.mem_nhds ha] with z hz
-    exact hf.2.leftInvOn_invFunOn hz
-  have hprod : deriv g (f a) * deriv f a = 1 := by
-    simpa using (hcomp.congr_of_eventuallyEq hid.symm).unique (hasDerivAt_id a)
-  intro hzero
-  simp [hzero] at hprod
+    deriv f a ≠ 0 :=
+  TauCeti.deriv_ne_zero_of_injOn hf.1 hU hf.2 ha
 
 lemma differentiableAt_of_continuous_root {q F : ℂ → ℂ} {z : ℂ}
     (hq : ContinuousAt q z) (hF : DifferentiableAt ℂ F z)

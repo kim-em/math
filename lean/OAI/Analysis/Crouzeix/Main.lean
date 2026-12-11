@@ -20,8 +20,6 @@ import OAI.Analysis.Crouzeix.HarmonicMaximum
 import OAI.Analysis.Crouzeix.HarmonicReflection
 import OAI.Analysis.Crouzeix.ReflectionDerivative
 import OAI.Analysis.Crouzeix.HolomorphicReflection
-import OAI.Analysis.Crouzeix.Montel
-import OAI.Analysis.Crouzeix.Hurwitz
 import OAI.Analysis.Crouzeix.DiskAutomorphism
 import OAI.Analysis.Crouzeix.Riemann
 import OAI.Analysis.Crouzeix.Univalent

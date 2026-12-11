@@ -639,7 +639,7 @@ end RiemannBoundaryDistanceCompatibleLayer
 
 
 section RiemannDerivativeBoundCompatibleLayer
-open Set Metric Filter _root_.Complex _root_.OAI.Complex
+open Set Metric Filter _root_.Complex
 open scoped Topology
 namespace StrictHotSpots.Riemann
 
@@ -748,7 +748,7 @@ end RiemannDerivativeBoundCompatibleLayer
 
 
 section RiemannInverseBoundCompatibleLayer
-open Set Metric Filter _root_.Complex _root_.OAI.Complex
+open Set Metric Filter _root_.Complex
 open scoped Topology ComplexConjugate
 namespace StrictHotSpots.Riemann
 
@@ -870,7 +870,7 @@ end RiemannInverseBoundCompatibleLayer
 
 
 section RiemannClosedExtensionCompatibleLayer
-open Set Metric Filter _root_.Complex _root_.OAI.Complex
+open Set Metric Filter _root_.Complex
 open scoped Topology NNReal
 namespace StrictHotSpots.Riemann
 
@@ -926,7 +926,7 @@ end RiemannClosedExtensionCompatibleLayer
 
 
 section RiemannGlobalInverseCompatibleLayer
-open Set Metric Filter _root_.Complex _root_.OAI.Complex
+open Set Metric Filter _root_.Complex
 open scoped Topology NNReal
 namespace StrictHotSpots.Riemann
 
@@ -1036,7 +1036,7 @@ end RiemannGlobalInverseCompatibleLayer
 
 
 section RiemannClosedBiholomorphicCompatibleLayer
-open Set Metric Filter _root_.Complex _root_.OAI.Complex
+open Set Metric Filter _root_.Complex
 open scoped Topology NNReal
 namespace StrictHotSpots.Riemann
 

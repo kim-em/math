@@ -1,5 +1,6 @@
 import Mathlib
 import OAI.Analysis.SymmetricDomains.CompactPeakRatio
+import TauCeti.Analysis.Complex.Conformal.Hurwitz
 
 namespace OAI
 
@@ -15,58 +16,12 @@ theorem hurwitz_zero_interior {S : Set ℂ} (hS : IsOpen S)
     (hne : ∀ᶠ j in atTop, ∀ z ∈ S, f j z ≠ 0)
     {p : ℂ} (hp : p ∈ S) (hgp : g p = 0) :
     ∀ᶠ z in 𝓝 p, g z = 0 := by
-  have hg := hfg.differentiableOn hf hS
-  rcases (hg.analyticAt (hS.mem_nhds hp)).eventually_eq_zero_or_eventually_ne_zero with hz | hn
-  · exact hz
-  exfalso
-  have he : ∀ᶠ z in 𝓝 p, z ≠ p → g z ≠ 0 := by
-    simpa only [mem_compl_iff,mem_singleton_iff] using eventually_nhdsWithin_iff.mp hn
-  obtain ⟨R,hR,hsub⟩ := Metric.mem_nhds_iff.mp (he.and (hS.mem_nhds hp))
-  let r := R/2
-  have hr : 0 < r := half_pos hR
-  have hcl : closedBall p r ⊆ S := by
-    intro z hz
-    exact (hsub (closedBall_subset_ball (by dsimp [r]; linarith) hz)).2
-  have hnsp : ∀ z ∈ sphere p r, g z ≠ 0 := by
-    intro z hz
-    apply (hsub (closedBall_subset_ball (by dsimp [r]; linarith) (sphere_subset_closedBall hz))).1
-    intro hzp
-    have hd := mem_sphere.mp hz
-    rw [hzp,dist_self] at hd
-    linarith
-  obtain ⟨z₀,hz₀,hmin⟩ := (isCompact_sphere p r).exists_isMinOn
-    (NormedSpace.sphere_nonempty.mpr hr.le)
-    ((hg.continuousOn.mono (sphere_subset_closedBall.trans hcl)).norm)
-  let δ := ‖g z₀‖
-  have hδ : 0 < δ := norm_pos_iff.mpr (hnsp z₀ hz₀)
-  have hunif : TendstoUniformlyOn f g atTop (sphere p r) :=
-    (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact
-      (isCompact_sphere p r)).mp (hfg.mono (sphere_subset_closedBall.trans hcl))
-  have hsmall : ∀ᶠ j in atTop, ‖f j p‖ < δ/2 := by
-    have ht : Tendsto (fun j => ‖f j p‖) atTop (𝓝 0) := by
-      simpa [hgp] using (hfg.tendsto_at hp).norm
-    exact (tendsto_order.mp ht).2 (δ/2) (half_pos hδ)
-  have hcontr : ∀ᶠ j : ℕ in atTop, False := by
-    filter_upwards [hf,hne,hsmall,Metric.tendstoUniformlyOn_iff.mp hunif (δ/2) (half_pos hδ)] with j hj hjne hjs hju
-    have hinv : DiffContOnCl ℂ (fun z => (f j z)⁻¹) (ball p r) :=
-      DiffContOnCl.mk_ball ((hj.inv hjne).mono (ball_subset_closedBall.trans hcl))
-        ((hj.continuousOn.inv₀ hjne).mono hcl)
-    have hbound : ∀ z ∈ frontier (ball p r), ‖(f j z)⁻¹‖ ≤ (δ/2)⁻¹ := by
-      intro z hz
-      rw [frontier_ball p hr.ne'] at hz
-      have htri := norm_le_norm_sub_add (g z) (f j z)
-      have herr : ‖g z-f j z‖ < δ/2 := by simpa only [dist_eq_norm] using hju z hz
-      have hm : δ ≤ ‖g z‖ := hmin hz
-      have hlo : δ/2 ≤ ‖f j z‖ := by linarith
-      rw [norm_inv]
-      exact inv_anti₀ (half_pos hδ) hlo
-    have hcenter := Complex.norm_le_of_forall_mem_frontier_norm_le
-      (isBounded_ball : Bornology.IsBounded (ball p r)) hinv hbound
-      (subset_closure (mem_ball_self hr))
-    rw [norm_inv] at hcenter
-    have hlo : δ/2 ≤ ‖f j p‖ := (inv_le_inv₀ (norm_pos_iff.mpr (hjne p hp)) (half_pos hδ)).mp hcenter
-    linarith
-  exact (Filter.Eventually.exists hcontr).choose_spec
+  obtain ⟨r, hr, hsub⟩ := Metric.isOpen_iff.mp hS p hp
+  rcases TauCeti.hurwitz isOpen_ball (convex_ball p r).isPreconnected
+      (hf.mono fun _ h => h.mono hsub) (hfg.mono hsub)
+      (hne.mono fun _ h z hz => h z (hsub hz)) with h | h
+  · exact absurd hgp (h p (mem_ball_self hr))
+  · filter_upwards [ball_mem_nhds p hr] with z hz using h z hz
 
 theorem hurwitz_zero_interior_finiteDim
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

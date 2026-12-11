@@ -1,4 +1,5 @@
 import OAI.Analysis.DirectCrouzeix.ExteriorCollar
+import TauCeti.Analysis.Complex.Conformal.Hurwitz
 
 namespace OAI
 
@@ -29,93 +30,18 @@ theorem zero_or_nonvanishing_limit {U : Set ℂ} (hU : IsOpen U)
     (hF : ∀ n, DifferentiableOn ℂ (F n) U)
     (hFn : ∀ n z, z ∈ U → F n z ≠ 0)
     (hl : TendstoLocallyUniformlyOn F g atTop U) :
-    EqOn g 0 U ∨ ∀ z ∈ U, g z ≠ 0 := by
-  have hg : AnalyticOnNhd ℂ g U :=
-    (hl.differentiableOn (Eventually.of_forall hF) hU).analyticOnNhd hU
-  by_cases hz : EqOn g 0 U
-  · exact Or.inl hz
-  right
-  intro a ha hga
-  have hlocal : ¬ ∀ᶠ z in 𝓝 a, g z = 0 := by
-    intro he
-    exact hz (hg.eqOn_zero_of_preconnected_of_eventuallyEq_zero hUc ha he)
-  have hp := ((hg a ha).eventually_eq_zero_or_eventually_ne_zero).resolve_left hlocal
-  obtain ⟨r, hr, hBU, hBn⟩ : ∃ r > 0, closedBall a r ⊆ U ∧
-      ∀ z ∈ closedBall a r, z ≠ a → g z ≠ 0 := by
-    simpa only [ofPred_and, subset_inter_iff] using!
-      nhds_basis_closedBall.mem_iff.mp ((show ∀ᶠ z in 𝓝 a, z ∈ U from hU.mem_nhds ha).and
-        (eventually_nhdsWithin_iff.mp hp))
-  have hgR : ContinuousOn (fun z => ‖g z‖) (sphere a r) :=
-    hg.continuousOn.norm.mono (sphere_subset_closedBall.trans hBU)
-  obtain ⟨b, hb, hmin⟩ := (isCompact_sphere a r).exists_isMinOn
-    (NormedSpace.sphere_nonempty.mpr hr.le) hgR
-  have hd : 0 < ‖g b‖ := norm_pos_iff.mpr
-    (hBn b (sphere_subset_closedBall hb) (ne_of_mem_sphere hb hr.ne'))
-  have hlu : TendstoUniformlyOn F g atTop (sphere a r) :=
-    (tendstoLocallyUniformlyOn_iff_forall_isCompact hU).mp hl (sphere a r)
-      (sphere_subset_closedBall.trans hBU) (isCompact_sphere a r)
-  have hclose : ∀ᶠ n in atTop, ∀ z ∈ sphere a r, dist (F n z) (g z) < ‖g b‖ / 2 :=
-    by simpa only [dist_comm] using (Metric.tendstoUniformlyOn_iff.mp hlu) _ (half_pos hd)
-  have hlow : ∀ᶠ n in atTop, ‖g b‖ / 2 ≤ ‖F n a‖ := by
-    filter_upwards [hclose] with n hn
-    have hinv : DiffContOnCl ℂ (fun z => (F n z)⁻¹) (ball a r) := by
-      apply DifferentiableOn.diffContOnCl
-      rw [closure_ball a hr.ne']
-      exact ((hF n).inv (hFn n)).mono hBU
-    have hbnd : ∀ z ∈ frontier (ball a r), ‖(F n z)⁻¹‖ ≤ (‖g b‖ / 2)⁻¹ := by
-      intro z hz
-      rw [frontier_ball a hr.ne'] at hz
-      have hlo : ‖g b‖ / 2 ≤ ‖F n z‖ := by
-        have ht := norm_sub_norm_le (g z) (F n z)
-        rw [← dist_eq_norm, dist_comm] at ht
-        have hm : ‖g b‖ ≤ ‖g z‖ := hmin hz
-        have hc := hn z hz
-        linarith
-      rw [norm_inv]
-      exact (inv_le_inv₀ (lt_of_lt_of_le (half_pos hd) hlo) (half_pos hd)).mpr hlo
-    have hc := Complex.norm_le_of_forall_mem_frontier_norm_le (isBounded_ball :
-      Bornology.IsBounded (ball a r)) hinv hbnd
-      (show a ∈ closure (ball a r) from subset_closure (mem_ball_self hr))
-    rw [norm_inv] at hc
-    exact (inv_le_inv₀ (norm_pos_iff.mpr (hFn n a ha)) (half_pos hd)).mp hc
-  have hcenter : Tendsto (fun n => ‖F n a‖) atTop (𝓝 0) := by
-    simpa [hga] using (hl.tendsto_at ha).norm
-  have hle := ge_of_tendsto hcenter hlow
-  exact (not_le_of_gt (half_pos hd)) hle
+    EqOn g 0 U ∨ ∀ z ∈ U, g z ≠ 0 :=
+  (TauCeti.hurwitz hU hUc (.of_forall hF) hl (.of_forall hFn)).symm.imp
+    (fun h _ hz => h _ hz) id
 
 theorem constant_or_injective_limit {U : Set ℂ} (hU : IsOpen U)
     (hUc : IsPreconnected U) {F : ℕ → ℂ → ℂ} {g : ℂ → ℂ}
     (hF : ∀ n, DifferentiableOn ℂ (F n) U)
     (hFi : ∀ n, InjOn (F n) U)
     (hl : TendstoLocallyUniformlyOn F g atTop U) :
-    (∃ c : ℂ, EqOn g (fun _ => c) U) ∨ InjOn g U := by
-  have hg := (hl.differentiableOn (Eventually.of_forall hF) hU).analyticOnNhd hU
-  by_cases hc : ∃ c : ℂ, EqOn g (fun _ => c) U
-  · exact Or.inl hc
-  right
-  intro a ha b hb hab
-  by_contra hne
-  have hV : IsOpen (U \ {a}) := hU.sdiff isClosed_singleton
-  have hbV : b ∈ U \ {a} := ⟨hb, by simpa [eq_comm] using hne⟩
-  obtain ⟨r, hr, hBr⟩ := Metric.isOpen_iff.mp hV b hbV
-  have hBU : ball b r ⊆ U := hBr.trans sdiff_subset
-  have hzero : ∀ n z, z ∈ ball b r → F n z - F n a ≠ 0 := by
-    intro n z hz he
-    have hza := hBr hz
-    have heq := hFi n hza.1 ha (sub_eq_zero.mp he)
-    exact hza.2 (by simpa using heq)
-  have hlc : TendstoLocallyUniformlyOn (fun n z => F n z - F n a)
-      (fun z => g z - g a) atTop (ball b r) := by
-    exact (hl.sub (hl.tendsto_at ha).tendstoUniformly_const.tendstoLocallyUniformly.tendstoLocallyUniformlyOn).mono hBU
-  have hh := zero_or_nonvanishing_limit isOpen_ball (convex_ball b r).isPreconnected
-    (fun n => ((hF n).sub_const (F n a)).mono hBU) hzero hlc
-  have he : EqOn (fun z => g z - g a) 0 (ball b r) := hh.resolve_right (by
-    intro hn
-    exact hn b (mem_ball_self hr) (sub_eq_zero.mpr hab.symm))
-  have heg : g =ᶠ[𝓝 b] (fun _ => g a) := by
-    filter_upwards [ball_mem_nhds b hr] with z hz
-    exact sub_eq_zero.mp (he hz)
-  exact hc ⟨g a, hg.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const hUc hb heg⟩
+    (∃ c : ℂ, EqOn g (fun _ => c) U) ∨ InjOn g U :=
+  (TauCeti.hurwitz_injOn hU hUc (.of_forall hF) hl (.of_forall hFi)).symm.imp
+    (fun ⟨c, hc⟩ => ⟨c, fun _ hz => hc _ hz⟩) id
 
 def extend (U : Set ℂ) (f : U → ℂ) (z : ℂ) : ℂ := by
   classical

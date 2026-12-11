@@ -72,7 +72,7 @@ section ActualInteriorEigenSupport
 
 section HelmholtzCircleMeanActualInteriorLayer
 noncomputable section
-open Set MeasureTheory Metric _root_.Complex _root_.OAI.Complex Filter
+open Set MeasureTheory Metric _root_.Complex Filter
 open scoped Topology ContDiff Laplacian
 namespace StrictHotSpots.Helmholtz
 
@@ -186,7 +186,7 @@ end HelmholtzCircleMeanActualInteriorLayer
 
 section HelmholtzRadialActualInteriorLayer
 noncomputable section
-open Set MeasureTheory Metric _root_.Complex _root_.OAI.Complex Filter Function Real
+open Set MeasureTheory Metric _root_.Complex Filter Function Real
 open scoped Topology ContDiff Laplacian
 namespace StrictHotSpots.Helmholtz
 
@@ -307,7 +307,7 @@ end HelmholtzRadialActualInteriorLayer
 
 section HelmholtzRegularityActualInteriorLayer
 noncomputable section
-open Set MeasureTheory Metric _root_.Complex _root_.OAI.Complex Function Filter ContinuousLinearMap
+open Set MeasureTheory Metric _root_.Complex Function Filter ContinuousLinearMap
 open scoped Topology ContDiff Laplacian Convolution
 namespace StrictHotSpots.Helmholtz
 open StrictHotSpots.Weyl
